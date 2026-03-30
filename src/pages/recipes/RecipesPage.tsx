@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { use, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import Menu, { Item as MenuItem } from 'rc-menu';
 import Dropdown from 'rc-dropdown';
@@ -16,7 +16,23 @@ export function RecipesPage() {
   const dispatch = useAppDispatch();
   const { status, error, page, pageSize, total, query } = useAppSelector((s) => s.recipes);
   const items = useAppSelector(selectVisibleRecipes);
+  const searchParams = new URLSearchParams(window.location.search);
 
+  useEffect(() => {
+    if (searchParams.get('q') !== '') {
+      dispatch(recipesActions.setQuery(searchParams.get('q') ?? ''));
+    }
+    if (searchParams.get('page')) {
+      dispatch(recipesActions.setPage(parseInt(searchParams.get('page') ?? '1')));
+    }
+  }, []);
+
+  useEffect(() => {
+    searchParams.set('q', query);
+    searchParams.set('page', page.toString());
+    window.history.pushState(null, '', `${window.location.pathname}?${searchParams.toString()}`);
+  }, [query]);
+  
   useEffect(() => {
     dispatch(loadRecipes());
   }, [dispatch, page, pageSize]);

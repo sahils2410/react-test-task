@@ -34,10 +34,10 @@ export const loadRecipes = createAsyncThunk(
   'recipes/load',
   async (_, { getState }) => {
     const state = getState() as RootState;
-    const { page, pageSize } = state.recipes;
+    const { page, pageSize, query } = state.recipes;
     const skip = (page - 1) * pageSize;
     const limit = pageSize;
-    return await getRecipes({ limit, skip });
+    return await getRecipes({ limit, skip, q: query });
   }
 );
 
@@ -46,13 +46,23 @@ const slice = createSlice({
   initialState,
   reducers: {
     setQuery(state, action: PayloadAction<string>) {
+      const searchParams = new URLSearchParams(window.location.search);
+      searchParams.set('q', action.payload);
+      window.history.pushState(null, '', `${window.location.pathname}?${searchParams.toString()}`);
+      
       state.query = action.payload;
       state.page = 1;
     },
     setPage(state, action: PayloadAction<number>) {
+      const searchParams = new URLSearchParams(window.location.search);
+      searchParams.set('page', action.payload.toString());
+      window.history.pushState(null, '', `${window.location.pathname}?${searchParams.toString()}`);
       state.page = action.payload;
     },
     setPageSize(state, action: PayloadAction<number>) {
+      const searchParams = new URLSearchParams(window.location.search);
+      searchParams.set('pageSize', action.payload.toString());
+      window.history.pushState(null, '', `${window.location.pathname}?${searchParams.toString()}`);
       state.pageSize = action.payload;
       state.page = 1;
     },
